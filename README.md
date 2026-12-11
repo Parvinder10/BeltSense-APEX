@@ -11,6 +11,7 @@ BeltSense APEX is a modular, real-time computer-vision system that observes conv
 | :---: | :---: |
 | ![Engineer Mode HUD](assets/demo_images/engineer_hud_oblique_38deg.png) | ![Operator Mode HUD](assets/demo_images/operator_hud_slip_stall.png) |
 
+- **Synthetic Simulation Demo Video** (rendered directly through `BeltSensePipeline`, demonstrating counting, individual object speeds, belt speed, touching pairs, belt stop/restart, lighting shift, and slip/stall physics — *synthetic simulation, not physical camera footage*): [assets/demo_images/synthetic_conveyor_demo.mp4](assets/demo_images/synthetic_conveyor_demo.mp4) (`9 s`, `270` frames @ `30 FPS`)
 - Printable ChArUco calibration target: [assets/charuco_board.png](assets/charuco_board.png)
 - For physical tabletop/CCTV-style recording & validation instructions, see [Demo_Guide.md](Demo_Guide.md).
 

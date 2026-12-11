@@ -1,7 +1,7 @@
 # Testing & Validation Report — BeltSense APEX
 
 ## 1. Validation Tiers & Honesty Statement
-- **Tier 1 (Synthetic & Recorded-Video Simulation)**: **EXECUTED** — `25/25` automated tests (`pytest`), `12` ground-truth scenarios + `8` ablations (`benchmarks/results.json`), `.avi` video ingestion, background threading, and WebSocket `/ws/telemetry` streaming.
+- **Tier 1 (Synthetic & Recorded-Video Simulation)**: **EXECUTED** — `25/25` automated tests (`pytest`), `12` ground-truth scenarios + `8` ablations (`benchmarks/results.json`), `.avi` video ingestion, background threading, WebSocket `/ws/telemetry` streaming, and an annotated synthetic simulation demo video ([assets/demo_images/synthetic_conveyor_demo.mp4](assets/demo_images/synthetic_conveyor_demo.mp4), `270` frames, `6/6` crossings).
 - **Tier 2 (Physical Tabletop Prototype)**: **NOT TESTED** — Host webcam `0` verified openable (`1280x720`), but zero physical conveyor videos or ruler/tachometer ground-truth datasets exist in `experiments/` yet.
 - **Tier 3 (Factory / Industrial Line)**: **NOT TESTED** — No factory footage, hardware encoder, or PLC integration tested.
 
