@@ -93,21 +93,14 @@ Installations are configured via YAML profiles under [configs/profiles/](configs
 
 ---
 
-## Documentation Index
+## Documentation
 
 | Document | Purpose |
 | :--- | :--- |
 | [Plan_of_Action.md](Plan_of_Action.md) | Engineering approach and architectural rationale |
 | [Task_Explanation.md](Task_Explanation.md) | Physics reasoning, observability limits & project summary |
 | [Testing_and_Validation.md](Testing_and_Validation.md) | Test cases, ground-truth errors, FPS, latency, CPU/RAM & status matrix |
-| [Validation_Audit_Report.md](Validation_Audit_Report.md) | Full-stack audit, before/after fixes & deployment readiness |
 | [Demo_Guide.md](Demo_Guide.md) | CCTV-style physical setup, calibration & recording walkthrough |
-| [architecture.md](architecture.md) | Detailed architecture, data-flow & state-machine diagrams |
-| [physics_and_measurement.md](physics_and_measurement.md) | Coordinate systems, kinematics & projection math |
-| [algorithm_decisions.md](algorithm_decisions.md) | Algorithm trade-offs and selection criteria |
-| [benchmark_report.md](benchmark_report.md) | Detailed benchmark & ablation tables ([benchmarks/results.json](benchmarks/results.json)) |
-| [experiment_log.md](experiment_log.md) | Profiling and engineering iteration log |
-| [deployment_guide.md](deployment_guide.md) | Operations & runtime profile guide |
-| [limitations.md](limitations.md) | Physical/system boundaries and future directions |
-| [docs/camera_setup_and_calibration.md](docs/camera_setup_and_calibration.md) | Camera mounting & ChArUco setup guide |
-| [docs/ground_truth_procedure.md](docs/ground_truth_procedure.md) | Independent physical measurement procedure |
+| [docs/architecture_and_physics.md](docs/architecture_and_physics.md) | Full architecture, state machines, projection math & algorithm trade-offs |
+| [docs/setup_and_deployment.md](docs/setup_and_deployment.md) | Camera calibration, physical ground-truth procedure & deployment profiles |
+| [docs/audit_and_limitations.md](docs/audit_and_limitations.md) | Full-stack validation audit, ablations, experiment log & limitations |

@@ -59,4 +59,4 @@ Executed post-fix with `cv2.setNumThreads(2)` (`12` logical CPU cores, `90` fram
 | Physical tabletop setup (live webcam + ruler/tachometer GT) | **NOT TESTED** | `cam0` hardware opens (`1280x720`), awaiting physical conveyor capture. |
 | Factory line / encoder / PLC hardware integration | **NOT TESTED** | No factory footage or physical PLC/encoder tested. |
 
-See [Validation_Audit_Report.md](Validation_Audit_Report.md) for full root-cause audit details, before-and-after evidence, deployment-readiness assessment, and unresolved limitations.
+See [docs/audit_and_limitations.md](docs/audit_and_limitations.md) for full root-cause audit details, before-and-after evidence, deployment-readiness assessment, and unresolved limitations.
