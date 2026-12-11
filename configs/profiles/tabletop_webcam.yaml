@@ -1,0 +1,41 @@
+profile_name: tabletop_webcam
+camera:
+  kind: opencv
+  source: 0
+  width: 1280
+  height: 720
+  target_fps: 30.0
+  realtime_throttle: true
+calibration:
+  version: tabletop-uncalibrated-v1
+  belt_roi_px:
+    - [120, 140]
+    - [1160, 140]
+    - [1160, 580]
+    - [120, 580]
+  pixels_per_meter_fallback: 1200.0
+conveyor:
+  conveyor_type: flat_belt
+  nominal_direction_c: [1.0, 0.0]
+  max_expected_speed_mps: 1.5
+  lanes:
+    - lane_id: main_lane
+      y_min_m: -0.35
+      y_max_m: 0.35
+  counting_lines:
+    - line_id: gate_exit
+      lane_id: main_lane
+      p1_c: [0.30, -0.35]
+      p2_c: [0.30, 0.35]
+      permitted_direction: positive_x
+motion:
+  method: hybrid_consensus
+  enable_camera_compensation: true
+perception:
+  method: hybrid_classical
+  shadow_suppression: true
+  enable_watershed_split: true
+runtime:
+  profile: gpu_balanced
+  ui_port: 8080
+  ui_mode: engineer

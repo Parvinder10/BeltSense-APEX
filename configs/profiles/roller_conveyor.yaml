@@ -1,0 +1,20 @@
+profile_name: roller_conveyor
+camera:
+  kind: opencv
+  source: 0
+  width: 1280
+  height: 720
+  target_fps: 30.0
+conveyor:
+  conveyor_type: roller
+  nominal_direction_c: [1.0, 0.0]
+  max_expected_speed_mps: 2.0
+motion:
+  method: multi_region_lk
+  enable_camera_compensation: true
+perception:
+  method: hybrid_classical
+  shadow_suppression: true
+runtime:
+  profile: gpu_balanced
+  ui_mode: engineer

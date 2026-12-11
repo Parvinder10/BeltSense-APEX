@@ -1,0 +1,24 @@
+profile_name: industrial_edge_cpu
+camera:
+  kind: video
+  source: ""
+  width: 960
+  height: 540
+  target_fps: 30.0
+  realtime_throttle: false
+conveyor:
+  conveyor_type: flat_belt
+  max_expected_speed_mps: 2.0
+motion:
+  method: multi_region_lk
+  grid_rows: 2
+  grid_cols: 3
+  max_features_per_cell: 25
+perception:
+  method: hybrid_classical
+  use_gpu: false
+  enable_watershed_split: true
+runtime:
+  profile: edge_cpu
+  processing_scale: 0.75
+  ui_mode: operator
