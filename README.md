@@ -3,17 +3,23 @@
 
 BeltSense APEX is a modular, real-time computer-vision system that observes conveyor-based material transport in calibrated metric **Conveyor Coordinates ($\mathcal{F}_C$)**. It estimates independent conveyor surface velocity, individual object speeds and relative motion, deterministic boundary counts, camera vibration/shift, and physics-aware behaviour anomalies with explicit measurement validity (`VALID`, `LOW_CONFIDENCE`, `UNKNOWN`, `TRACK_AMBIGUOUS`, `CAMERA_MOVED`, `CALIBRATION_INVALID`, `TRACK_LOST`).
 
+> [!NOTE]
+> **Demo & Validation Scope — Synthetic Simulation Only**: All demo previews, videos, and benchmark metrics currently in this repository are generated from **calibrated synthetic conveyor simulations** processed end-to-end by `BeltSensePipeline`. Live physical tabletop webcam and factory-line recordings are **not yet executed**; see [Demo_Guide.md](Demo_Guide.md) and [Testing_and_Validation.md](Testing_and_Validation.md) for physical recording and ground-truth instructions.
+
 ---
 
-## Visual Output Previews (Synthetic Validated Sequences)
+## Demo & Visual Previews (Synthetic Simulation)
+
+![Synthetic Conveyor Simulation Demo](assets/demo_images/synthetic_conveyor_demo.gif)
+
+- **Full-Resolution Synthetic Simulation Demo Video (`30 FPS`, `9 s`)**: [assets/demo_images/synthetic_conveyor_demo.mp4](assets/demo_images/synthetic_conveyor_demo.mp4) — demonstrates unique boundary counting (`gate_main: 6`), individual object speeds, independent belt speed, touching circular objects, belt stop/restart (`0.000 m/s`), lighting shift (`0.72x`), and `[SLIPPING]` / `[STALLED]` detection (*synthetic simulation, not physical camera footage*).
 
 | Engineer Mode (`38°` Oblique View, Flow Vectors & Metric Tracks) | Operator Mode (Slip & Stall Physics Detection) |
 | :---: | :---: |
 | ![Engineer Mode HUD](assets/demo_images/engineer_hud_oblique_38deg.png) | ![Operator Mode HUD](assets/demo_images/operator_hud_slip_stall.png) |
 
-- **Synthetic Simulation Demo Video** (rendered directly through `BeltSensePipeline`, demonstrating counting, individual object speeds, belt speed, touching pairs, belt stop/restart, lighting shift, and slip/stall physics — *synthetic simulation, not physical camera footage*): [assets/demo_images/synthetic_conveyor_demo.mp4](assets/demo_images/synthetic_conveyor_demo.mp4) (`9 s`, `270` frames @ `30 FPS`)
 - Printable ChArUco calibration target: [assets/charuco_board.png](assets/charuco_board.png)
-- For physical tabletop/CCTV-style recording & validation instructions, see [Demo_Guide.md](Demo_Guide.md).
+- Physical CCTV-style tabletop recording & validation guide: [Demo_Guide.md](Demo_Guide.md)
 
 ---
 
