@@ -12,11 +12,17 @@ BeltSense APEX is a modular, real-time computer-vision system that observes conv
 
 ![Practical Implementation Demo](assets/demo_images/raw_demo_annotated.gif)
 
-- **Annotated Test Video (`24 FPS`, `10 s`)**: [experiments/raw_demo_annotated.mp4](experiments/raw_demo_annotated.mp4) — generated with [configs/profiles/raw_demo_video.yaml](configs/profiles/raw_demo_video.yaml) and [configs/calibration/raw_demo.yaml](configs/calibration/raw_demo.yaml) (`plane_rmse_m = 0.0032 m`, `reprojection_rmse_px = 3.60 px`).
-- **Observed Live Outputs**:
-  - **Unique Boundary Count**: `gate_main = 4` across mixed object types (cardboard cartons, metallic tin can, snack pouch, dark taped parcel).
-  - **Independent Belt Speed & Stop/Restart**: Tracks `0.324 m/s` steady motion, drops to `0.003 m/s (VALID)` during conveyor pause, and recovers to `0.288–0.391 m/s` on restart.
-  - **Challenging Conditions**: Separates touching cartons cleanly and suppresses sweeping diagonal sunlight glare over empty belt while retaining dark parcel track `ID:18`.
+*Clean operator-mode output (`560x315` preview loop) showing live `BELT` speed (`m/s`), unique boundary `COUNT` (`6/6`), and per-object speeds without clutter.*
+
+### Direct Demo Video & Configuration Links
+- **Annotated Output Video (`24 FPS`, `10 s`, Clean Operator HUD):**
+  - GitHub Viewer: https://github.com/Parvinder10/BeltSense-APEX/blob/main/experiments/raw_demo_annotated.mp4
+  - Direct MP4 Download: https://github.com/Parvinder10/BeltSense-APEX/raw/main/experiments/raw_demo_annotated.mp4
+  - Video Profile & Calibration: [configs/profiles/raw_demo_video.yaml](configs/profiles/raw_demo_video.yaml) | [configs/calibration/raw_demo.yaml](configs/calibration/raw_demo.yaml) (`plane_rmse_m = 0.0032 m`, `reprojection_rmse_px = 3.60 px`)
+- **Observed Results on Test Clip (`240` frames):**
+  - **Unique Boundary Count (`count_line`)**: **`6 / 6`** (`snack pouch -> tin can -> taped carton #1 -> small carton #2 + taped carton #3 -> dark parcel`).
+  - **Independent Belt Speed & Stop/Restart**: Tracks `0.324 m/s` moving, drops to `0.003 m/s (VALID)` during conveyor pause, and recovers to `0.392 m/s` on restart.
+  - **Challenging Conditions**: Splits uneven-sized touching cardboard boxes, preserves crossings through transient overlaps, and suppresses sweeping diagonal sunlight glare.
 
 ---
 
@@ -66,43 +72,31 @@ CameraMotionCompensator                     CalibrationModel (K, dist, SE(3))
 git clone https://github.com/Parvinder10/BeltSense-APEX.git
 cd BeltSense-APEX
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 ---
 
 ## Execution
 
-- **Run unit & integration tests (`25` tests)**:
-  ```powershell
-  pytest
-  ```
-- **Run reproducible benchmarks & ablations (`12` scenarios + `8` ablations)**:
-  ```powershell
-  python benchmarks/run_benchmarks.py
-  ```
-- **Generate printable ChArUco calibration board**:
-  ```powershell
-  python run.py calibrate-board --out assets/charuco_board.png
-  ```
-- **Run ChArUco intrinsic + $SE(3)$ belt-plane calibration**:
-  ```powershell
-  python run.py calibrate --images-dir assets/calib_imgs --belt-image assets/belt_plane.png --out configs/calibration/site.yaml
-  ```
-- **Run live camera with FastAPI Dashboard (`http://127.0.0.1:8080`)**:
-  ```powershell
-  python run.py run --profile configs/profiles/tabletop_webcam.yaml --source 0
-  ```
-- **Run calibrated test video (`experiments/raw_demo.mp4`) without webcam**:
-  ```powershell
-  .\.venv\Scripts\python.exe run.py run --profile configs/profiles/raw_demo_video.yaml --no-ui --mode engineer --save-video experiments/raw_demo_annotated.mp4
-  ```
-- **Export annotated CCTV-style demo video / deterministic replay**:
-  ```powershell
-  python run.py run --profile configs/profiles/tabletop_webcam.yaml --source experiments/cctv_demo_01 --no-ui --mode engineer --save-video experiments/cctv_demo_annotated.mp4
-  python run.py replay --dataset experiments/cctv_demo_01 --profile configs/profiles/tabletop_webcam.yaml
-  ```
+```powershell
+# 1. Run unit & integration tests (25 tests)
+.\.venv\Scripts\python.exe -m pytest -q
+
+# 2. Run calibrated offline test video in clean operator mode
+.\.venv\Scripts\python.exe run.py run --profile configs/profiles/raw_demo_video.yaml --no-ui --mode operator --save-video experiments/raw_demo_annotated.mp4
+
+# 3. Run reproducible benchmark & ablation suite (12 scenarios + 8 ablations)
+.\.venv\Scripts\python.exe benchmarks/run_benchmarks.py
+
+# 4. Generate printable ChArUco board & run SE(3) belt-plane calibration
+.\.venv\Scripts\python.exe run.py calibrate-board --out assets/charuco_board.png
+.\.venv\Scripts\python.exe run.py calibrate --images-dir assets/calib_imgs --belt-image assets/belt_plane.png --out configs/calibration/site.yaml
+
+# 5. Live camera FastAPI dashboard (http://127.0.0.1:8080) & deterministic replay
+.\.venv\Scripts\python.exe run.py run --profile configs/profiles/tabletop_webcam.yaml --source 0
+.\.venv\Scripts\python.exe run.py replay --dataset experiments/cctv_demo_01 --profile configs/profiles/tabletop_webcam.yaml
+```
 
 ---
 

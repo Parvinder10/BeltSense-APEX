@@ -1,14 +1,14 @@
 # Testing & Validation Report — BeltSense APEX
 
 ## 1. Validation Tiers & Honesty Statement
-- **Tier 1 (Synthetic & Recorded-Video Simulation)**: **EXECUTED** — `25/25` automated tests (`pytest`), `12` ground-truth scenarios + `8` ablations (`benchmarks/results.json`), `.avi` / `.mp4` video ingestion, background threading, WebSocket `/ws/telemetry` streaming, calibrated test clip [experiments/raw_demo.mp4](experiments/raw_demo.mp4) (`240` frames, `gate_main = 4`), and the synthetic simulation preview video ([assets/demo_images/synthetic_conveyor_demo.mp4](assets/demo_images/synthetic_conveyor_demo.mp4), `270` frames, `6/6` crossings).
+- **Tier 1 (Synthetic & Recorded-Video Simulation)**: **EXECUTED** — `25/25` automated tests (`pytest`), `12` ground-truth scenarios + `8` ablations (`benchmarks/results.json`), `.avi` / `.mp4` video ingestion, background threading, WebSocket `/ws/telemetry` streaming, calibrated test clip [experiments/raw_demo.mp4](experiments/raw_demo.mp4) (`240` frames, `count_line = 6/6`), and the synthetic simulation preview video ([assets/demo_images/synthetic_conveyor_demo.mp4](assets/demo_images/synthetic_conveyor_demo.mp4), `270` frames, `6/6` crossings).
 - **Tier 2 (Physical Tabletop Prototype with Ruler/Tachometer GT)**: **NOT TESTED** — Host webcam `0` verified openable (`1280x720`), and `experiments/raw_demo.mp4` (`240` frames, `1280x720`) was calibrated and executed end-to-end without independent tachometer/ruler ground truth.
 - **Tier 3 (Factory / Industrial Line)**: **NOT TESTED** — No factory footage, hardware encoder, or PLC integration tested.
 
 ---
 
 ## 2. Automated Unit & Integration Suite (`pytest`)
-Command: `pytest` — **25 / 25 passed in 32.24s** (post perception startup-ghost & highlight-suppression updates):
+Command: `.\.venv\Scripts\python.exe -m pytest -q` — **25 / 25 passed in 13.23s**:
 - [tests/unit/test_calibration_geometry.py](tests/unit/test_calibration_geometry.py) (`5 passed`)
 - [tests/unit/test_conveyor_motion.py](tests/unit/test_conveyor_motion.py) (`4 passed`)
 - [tests/unit/test_perception.py](tests/unit/test_perception.py) (`4 passed`)
@@ -20,33 +20,34 @@ Command: `pytest` — **25 / 25 passed in 32.24s** (post perception startup-ghos
 ---
 
 ## 3. Ground-Truth Scenario Benchmarks (`benchmarks/results.json`)
-Executed after final perception updates with `cv2.setNumThreads(2)` (`12` logical CPU cores, `90` frames/scenario at `30 Hz` nominal). Pre-fix baseline preserved in [benchmarks/results_before_audit_fixes.json](benchmarks/results_before_audit_fixes.json).
+Executed after final updates with `cv2.setNumThreads(2)` (`12` logical CPU cores, `90` frames/scenario at `30 Hz` nominal). Pre-fix baseline preserved in [benchmarks/results_before_audit_fixes.json](benchmarks/results_before_audit_fixes.json).
 
 | Scenario | GT / Pred Count | Belt MAE / RMSE (m/s) | Obj MAE / RMSE (m/s) | Unknown Belt % | ID Sw / Frag | FPS | p50 / p95 Lat (ms) | Mean CPU %* | Peak RAM (MB) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `oblique_38deg_mixed_objects` | 4 / 4 | 0.0016 / 0.0056 | 0.0384 / 0.0826 | 1.1% | 0 / 0 | 3.1 | 296.60 / 346.47 | 128.4% | 114.1 |
-| `topdown_0deg_mixed_objects` | 4 / 4 | 0.0015 / 0.0054 | 0.0114 / 0.0343 | 1.1% | 0 / 0 | 3.5 | 317.29 / 414.61 | 123.8% | 119.4 |
-| `stop_start_conveyor` | 3 / 3 | 0.0106 / 0.0265 | 0.1504 / 0.2150 | 1.1% | 0 / 0 | 7.3 | 120.41 / 178.93 | 128.6% | 119.2 |
-| `slip_and_stall_physics` | 2 / 2 | 0.0014 / 0.0050 | 0.0117 / 0.0321 | 1.1% | 0 / 0 | 6.0 | 126.77 / 294.50 | 127.9% | 116.4 |
-| `shadows_and_motion_blur` | 4 / 4 | 0.0019 / 0.0057 | 0.0391 / 0.0844 | 1.1% | 0 / 0 | 3.3 | 263.82 / 320.96 | 126.9% | 109.4 |
-| `lighting_changes` | 4 / 4 | 0.0016 / 0.0056 | 0.0385 / 0.0821 | 3.3% | 0 / 0 | 3.2 | 281.10 / 326.87 | 127.7% | 110.1 |
-| `touching_and_uneven_spacing` | 4 / 4 | 0.0015 / 0.0050 | 0.0300 / 0.0715 | 1.1% | 0 / 0 | 3.4 | 270.64 / 315.53 | 130.8% | 112.6 |
-| `overhead_gantry_occlusion` | 4 / 4 | 0.0018 / 0.0057 | 0.0766 / 0.1089 | 1.1% | 0 / 0 | 3.4 | 265.40 / 305.60 | 130.7% | 111.2 |
-| `speed_ramp_and_variation` | 4 / 4 | 0.0069 / 0.0176 | 0.1176 / 0.1623 | 1.1% | 0 / 0 | 3.3 | 282.97 / 349.46 | 128.1% | 111.8 |
-| `camera_jitter_and_bump` | 4 / 4 | 0.0071 / 0.0099 | 0.0565 / 0.1094 | 1.1% | 0 / 0 | 3.4 | 277.94 / 321.49 | 130.9% | 111.8 |
-| `featureless_belt_honesty` | 4 / 4 | N/A (`UNKNOWN`) | 0.0377 / 0.0825 | **100.0%** | 0 / 0 | 4.3 | 207.57 / 250.72 | 123.5% | 112.4 |
-| `edge_cpu_scaled_0.65` | 4 / 4 | 0.0016 / 0.0055 | 0.0381 / 0.0821 | 1.1% | 0 / 0 | **6.8** | **125.84 / 144.17** | 123.6% | **86.4** |
+| `oblique_38deg_mixed_objects` | 4 / 4 | 0.0015 / 0.0056 | 0.0378 / 0.0819 | 1.1% | 0 / 0 | 11.9 | 76.63 / 93.51 | 121.9% | 114.1 |
+| `topdown_0deg_mixed_objects` | 4 / 4 | 0.0015 / 0.0054 | 0.0114 / 0.0345 | 1.1% | 0 / 0 | 10.7 | 82.91 / 106.02 | 122.6% | 116.3 |
+| `stop_start_conveyor` | 3 / 3 | 0.0106 / 0.0265 | 0.1500 / 0.2150 | 1.1% | 0 / 0 | 12.2 | 74.85 / 87.27 | 124.1% | 120.8 |
+| `slip_and_stall_physics` | 2 / 2 | 0.0014 / 0.0050 | 0.0110 / 0.0296 | 1.1% | 0 / 0 | 12.8 | 74.00 / 79.50 | 128.6% | 121.8 |
+| `shadows_and_motion_blur` | 4 / 4 | 0.0019 / 0.0057 | 0.0391 / 0.0844 | 1.1% | 0 / 0 | 13.3 | 67.01 / 75.97 | 121.2% | 122.8 |
+| `lighting_changes` | 4 / 4 | 0.0016 / 0.0056 | 0.0379 / 0.0816 | 3.3% | 0 / 0 | 12.5 | 70.43 / 82.08 | 125.9% | 123.6 |
+| `touching_and_uneven_spacing` | 4 / 4 | 0.0015 / 0.0050 | 0.0293 / 0.0722 | 1.1% | 0 / 0 | 12.6 | 74.17 / 84.02 | 124.0% | 124.3 |
+| `overhead_gantry_occlusion` | 4 / 4 | 0.0018 / 0.0057 | 0.0758 / 0.1079 | 1.1% | 0 / 0 | 13.6 | 68.03 / 77.92 | 129.8% | 125.0 |
+| `speed_ramp_and_variation` | 4 / 4 | 0.0069 / 0.0176 | 0.1172 / 0.1626 | 1.1% | 0 / 0 | 13.3 | 69.62 / 82.91 | 124.2% | 125.1 |
+| `camera_jitter_and_bump` | 4 / 4 | 0.0071 / 0.0099 | 0.0560 / 0.1089 | 1.1% | 0 / 0 | 12.0 | 72.84 / 109.56 | 128.8% | 124.7 |
+| `featureless_belt_honesty` | 4 / 4 | N/A (`UNKNOWN`) | 0.0377 / 0.0825 | **100.0%** | 0 / 0 | 16.0 | 57.30 / 65.64 | 121.2% | 118.4 |
+| `edge_cpu_scaled_0.65` | 4 / 4 | 0.0016 / 0.0055 | 0.0380 / 0.0820 | 1.1% | 0 / 0 | **27.1** | **31.21 / 35.30** | 126.7% | **92.6** |
 
-*\*`psutil` process CPU% summed across 12 logical cores (`~128%` $\approx 10.7\%$ total system CPU); throughput reflects Windows host power-throttled clock during the post-edit benchmark run (`31.0 FPS` / `24.67 ms` p50 was observed on AC power prior to adding highlight suppression).*
+*\*`psutil` process CPU% summed across 12 logical cores (`~125%` $\approx 10.4\%$ total system CPU).*
 
 ### 3b. Calibrated Offline Video Execution (`experiments/raw_demo.mp4`)
-- **Profile & Calibration**: [configs/profiles/raw_demo_video.yaml](configs/profiles/raw_demo_video.yaml) + [configs/calibration/raw_demo.yaml](configs/calibration/raw_demo.yaml) (`raw-demo-treadmill-v2`, `1280x720`, `24.0 FPS`, `240` frames, `processing_scale = 0.65`, `reprojection_rmse_px = 3.60 px`, `plane_rmse_m = 0.0032 m`).
+- **Profile & Calibration**: [configs/profiles/raw_demo_video.yaml](configs/profiles/raw_demo_video.yaml) + [configs/calibration/raw_demo.yaml](configs/calibration/raw_demo.yaml) (`raw-demo-treadmill-v2`, `1280x720`, `24.0 FPS`, `240` frames, `processing_scale = 0.65`, `ui_mode = operator`, `reprojection_rmse_px = 3.60 px`, `plane_rmse_m = 0.0032 m`).
 - **Observed Output (`experiments/raw_demo_annotated.mp4`)**:
-  - `frame=30`: `belt=0.068 m/s (LOW_CONFIDENCE)`, `objs=['#1:0.20', '#2:0.32', '#4:0.26']`, `counts={'gate_main': 0}`
-  - `frame=60`: `belt=0.324 m/s (VALID)`, `counts={'gate_main': 1}`
-  - `frame=120` (belt stop): `belt=0.003 m/s (VALID)`, `objs=['#8:0.16', '#14:0.01']`, `counts={'gate_main': 2}`
-  - `frame=150–180` (belt restart): `belt=0.288–0.391 m/s (VALID)`, `counts={'gate_main': 3}`
-  - `frame=210–240` (diagonal sunlight sweep): `counts={'gate_main': 4}`, empty-belt sunbeam suppressed cleanly with `ID:18` tracked on the dark parcel.
+  - `frame=30`: `belt=0.268 m/s (LOW_CONFIDENCE)`, `counts={'count_line': 1}` (snack pouch)
+  - `frame=60`: `belt=0.324 m/s (VALID)`, `counts={'count_line': 2}` (tin can)
+  - `frame=90`: `belt=0.217 m/s (VALID)`, `counts={'count_line': 3}` (taped carton #1)
+  - `frame=120` (belt stop): `belt=0.003 m/s (VALID)`, `objs=['#5:0.00', '#8:0.00']`, `counts={'count_line': 3}` (touching cartons split cleanly and stationary)
+  - `frame=150–180` (restart): `belt=0.287–0.392 m/s (VALID)`, `counts={'count_line': 5}` (both touching cartons counted across transient overlap)
+  - `frame=210–240` (diagonal sunlight sweep): `counts={'count_line': 6}`, empty-belt sunbeam suppressed cleanly with `ID:13` tracked and counted on the dark parcel.
 - **Note**: `experiments/raw_demo.mp4` is treated as offline test footage without independent physical tachometer/ruler ground truth.
 
 ---

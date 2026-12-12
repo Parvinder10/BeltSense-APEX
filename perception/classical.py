@@ -190,18 +190,21 @@ class HybridClassicalPerceiver:
         gmag = np.hypot(gx, gy)
         bridge_edge = float(np.max(gmag[line_ys[3:-3], line_xs[3:-3]])) if len(line_xs) > 6 else 0.0
 
-        # Require clear constriction (neck_ratio < 0.82) or clear seam edge (> 55)
-        if neck_ratio >= 0.82 and bridge_edge < 55.0:
+        # Require clear constriction (neck_ratio < 0.85) or clear seam edge (> 38)
+        if neck_ratio >= 0.85 and bridge_edge < 38.0:
             # Ambiguous touching cluster without strong split evidence
             return [comp_mask], True
 
-        # Marker-controlled watershed split
+        # Marker-controlled watershed on Sobel gradient magnitude with dilated interior peak basins
         markers = np.zeros(comp_mask.shape, dtype=np.int32)
         markers[comp_mask == 0] = 1  # background marker
+        seed_sz = max(9, (min_peak_px // 3) | 1)
+        seed_k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (seed_sz, seed_sz))
         for pid in range(1, n_peaks):
-            markers[peak_labels == pid] = pid + 1
-        bgr_dummy = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
-        ws = cv2.watershed(bgr_dummy, markers)
+            sm_seed = cv2.dilate((peak_labels == pid).astype(np.uint8), seed_k) & (comp_mask > 0)
+            markers[sm_seed > 0] = pid + 1
+        gmag_u8 = np.clip(gmag, 0, 255).astype(np.uint8)
+        ws = cv2.watershed(cv2.cvtColor(gmag_u8, cv2.COLOR_GRAY2BGR), markers)
         parts: list[np.ndarray] = []
         for pid in range(1, n_peaks):
             m = ((ws == (pid + 1)) & (comp_mask > 0)).astype(np.uint8) * 255
@@ -287,9 +290,9 @@ class HybridClassicalPerceiver:
         da = lab[..., 1] - self._bg_lab[..., 1]
         db = lab[..., 2] - self._bg_lab[..., 2]
         chroma_dist = np.hypot(da, db)
-        # Adaptive belt tolerance from spatial noise
-        belt_vals = chroma_dist[belt_mask > 0]
-        chroma_thresh = max(12.0, float(np.percentile(belt_vals, 75)) * 2.2) if len(belt_vals) > 50 else 14.0
+        # Adaptive belt tolerance from unoccluded belt spatial noise (median resists large-object bias)
+        belt_vals = chroma_dist[bg_update_mask > 0] if np.count_nonzero(bg_update_mask) > 50 else chroma_dist[belt_mask > 0]
+        chroma_thresh = max(12.0, float(np.percentile(belt_vals, 50)) * 2.8) if len(belt_vals) > 50 else 14.0
         lab_fg = ((chroma_dist > chroma_thresh) | (dL > 28.0)).astype(np.uint8) * 255
 
         # 3. Temporal motion/edge reinforcement for low-contrast moving objects
@@ -314,9 +317,6 @@ class HybridClassicalPerceiver:
         fg_clean = cv2.morphologyEx(fg_clean, cv2.MORPH_CLOSE, k_close)
         fg_clean = cv2.bitwise_and(fg_clean, belt_mask)
 
-        contours, _ = cv2.findContours(fg_clean, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        belt_inner = cv2.erode(belt_mask, np.ones((9, 9), dtype=np.uint8))
-        belt_border = cv2.bitwise_and(belt_mask, cv2.bitwise_not(belt_inner))
         ref_mask = bg_update_mask > 0 if np.count_nonzero(bg_update_mask) > 0.20 * belt_px_count else belt_bool
         if np.any(ref_mask):
             belt_med_lab = np.median(lab[ref_mask][::4], axis=0)
@@ -324,10 +324,23 @@ class HybridClassicalPerceiver:
             gy_all = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
             gmag_all = np.hypot(gx_all, gy_all)
             belt_g75 = float(np.percentile(gmag_all[ref_mask][::4], 75))
+            # Heal pixels that already match empty belt median but remain stale in _bg_lab (e.g. frame-1 objects moved away)
+            if np.any(fg_clean):
+                d_cur_med = np.linalg.norm(lab - belt_med_lab[None, None, :], axis=2)
+                d_cur_bg = np.linalg.norm(lab - self._bg_lab, axis=2)
+                heal = (fg_clean > 0) & (belt_mask > 0) & (d_cur_med < 9.0) & (d_cur_bg > 16.0)
+                if np.any(heal):
+                    fg_clean[heal] = 0
+                    self._bg_lab[heal] = lab[heal]
+                    self._bg_gray[heal] = gray[heal]
         else:
             belt_med_lab = None
             gmag_all = None
             belt_g75 = 15.0
+
+        contours, _ = cv2.findContours(fg_clean, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        belt_inner = cv2.erode(belt_mask, np.ones((9, 9), dtype=np.uint8))
+        belt_border = cv2.bitwise_and(belt_mask, cv2.bitwise_not(belt_inner))
         detections: list[MetricDetection] = []
         union_mask = np.zeros((h, w), dtype=np.uint8)
 

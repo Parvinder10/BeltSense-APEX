@@ -13,10 +13,10 @@ calibration:
   calibration_file: configs/calibration/raw_demo.yaml
   version: raw-demo-treadmill-v2
   belt_roi_px:
-    - [36, 194]
-    - [1244, 194]
-    - [1258, 536]
-    - [22, 536]
+    - [28, 194]
+    - [1265, 194]
+    - [1270, 536]
+    - [18, 536]
   static_bg_rois_px:
     - [[20, 8], [1260, 8], [1260, 128], [20, 128]]
     - [[160, 640], [1020, 640], [1020, 712], [160, 712]]
@@ -31,10 +31,10 @@ conveyor:
       y_min_m: -0.17
       y_max_m: 0.17
   counting_lines:
-    - line_id: gate_main
+    - line_id: count_line
       lane_id: main_lane
-      p1_c: [0.60, -0.17]
-      p2_c: [0.60, 0.17]
+      p1_c: [0.85, -0.17]
+      p2_c: [0.85, 0.17]
       permitted_direction: positive_x
 
 motion:
@@ -44,17 +44,17 @@ motion:
 
 perception:
   method: hybrid_classical
-  min_area_m2: 0.0040
-  min_area_px: 900
+  min_area_m2: 0.0045
+  min_area_px: 1200
   bg_history: 200
-  bg_var_threshold: 34.0
+  bg_var_threshold: 36.0
   shadow_suppression: true
   enable_watershed_split: true
-  watershed_min_peak_dist_m: 0.06
+  watershed_min_peak_dist_m: 0.055
 
 tracking:
   max_age_frames: 15
-  min_hits_confirm: 4
+  min_hits_confirm: 3
   max_assoc_distance_m: 0.16
 
 runtime:
@@ -62,4 +62,4 @@ runtime:
   processing_scale: 0.65
   enable_ui: true
   ui_port: 8080
-  ui_mode: engineer
+  ui_mode: operator

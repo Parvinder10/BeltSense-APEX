@@ -164,13 +164,18 @@ class CountingEngine:
                 # Check if trajectory segment crossed the finite counting boundary
                 prev_pos = mem.last_pos
                 crossed, cross_xy = _segments_intersect(prev_pos, cur_pos, p1, p2)
-                mem.last_pos = cur_pos
-
                 # Confirmed tracks (or briefly occluded confirmed tracks) can trigger crossing
                 can_count = trk.lifecycle in (TrackLifecycle.CONFIRMED, TrackLifecycle.OCCLUDED)
-                if not (crossed and can_count):
-                    if not crossed:
+                if not can_count:
+                    # Preserve last verified position through transient AMBIGUOUS overlaps so crossing is not dropped
+                    if trk.lifecycle != TrackLifecycle.AMBIGUOUS:
+                        mem.last_pos = cur_pos
                         mem.state = _CrossState.SIDE_POS if side_now >= 0 else _CrossState.SIDE_NEG
+                    continue
+
+                mem.last_pos = cur_pos
+                if not crossed:
+                    mem.state = _CrossState.SIDE_POS if side_now >= 0 else _CrossState.SIDE_NEG
                     continue
 
                 disp = cur_pos - prev_pos
