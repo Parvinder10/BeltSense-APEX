@@ -82,6 +82,10 @@ pip install -r requirements.txt
   ```powershell
   python run.py run --profile configs/profiles/tabletop_webcam.yaml --source 0
   ```
+- **Run calibrated test video (`experiments/raw_demo.mp4`) without webcam**:
+  ```powershell
+  .\.venv\Scripts\python.exe run.py run --profile configs/profiles/raw_demo_video.yaml --no-ui --mode engineer --save-video experiments/raw_demo_annotated.mp4
+  ```
 - **Export annotated CCTV-style demo video / deterministic replay**:
   ```powershell
   python run.py run --profile configs/profiles/tabletop_webcam.yaml --source experiments/cctv_demo_01 --no-ui --mode engineer --save-video experiments/cctv_demo_annotated.mp4
@@ -93,6 +97,7 @@ pip install -r requirements.txt
 ## Configuration
 
 Installations are configured via YAML profiles under [configs/profiles/](configs/profiles/) validated by `InstallationProfile` ([core/config.py](core/config.py)):
+- [configs/profiles/raw_demo_video.yaml](configs/profiles/raw_demo_video.yaml): Calibrated offline video profile paired with [configs/calibration/raw_demo.yaml](configs/calibration/raw_demo.yaml) (`raw-demo-treadmill-v2`, `1280x720`, `24 FPS`, `processing_scale: 0.65`).
 - [configs/profiles/tabletop_webcam.yaml](configs/profiles/tabletop_webcam.yaml): USB webcam / tabletop setup (`hybrid_consensus` + `hybrid_classical`, Engineer UI).
 - [configs/profiles/industrial_flat_belt.yaml](configs/profiles/industrial_flat_belt.yaml): Multi-lane 1080p60 deployment (`hybrid_fused` ONNX + classical, Operator UI).
 - [configs/profiles/industrial_edge_cpu.yaml](configs/profiles/industrial_edge_cpu.yaml): CPU-only edge deployment (`processing_scale: 0.75`, `multi_region_lk`).

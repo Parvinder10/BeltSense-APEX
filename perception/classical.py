@@ -136,17 +136,17 @@ class HybridClassicalPerceiver:
         grad_cur = cv2.magnitude(cv2.Sobel(g_sub, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(g_sub, cv2.CV_32F, 0, 1, ksize=3))
         grad_bg = cv2.magnitude(cv2.Sobel(bg_sub, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(bg_sub, cv2.CV_32F, 0, 1, ksize=3))
         edge_added = grad_cur > (grad_bg + 28.0)
+        edge_near = cv2.dilate(edge_added.astype(np.uint8), np.ones((9, 9), dtype=np.uint8)) > 0
 
-        likely_shadow = (
-            (fg_mask[y0:y1, x0:x1] > 0)
-            & (belt_mask[y0:y1, x0:x1] > 0)
-            & (ratio >= 0.42)
-            & (ratio <= 0.94)
-            & (chroma_dist[y0:y1, x0:x1] < 10.0)
-            & (~edge_added)
-        )
+        fg_sub = fg_mask[y0:y1, x0:x1] > 0
+        belt_sub = belt_mask[y0:y1, x0:x1] > 0
+        achrom = chroma_dist[y0:y1, x0:x1] < 9.0
+        likely_shadow = fg_sub & belt_sub & (ratio >= 0.42) & (ratio <= 0.94) & achrom & (~edge_added)
+        # Soft illumination highlights (sunbeams / glare) lack sharp physical object boundaries
+        likely_highlight = fg_sub & belt_sub & (ratio >= 1.12) & (chroma_dist[y0:y1, x0:x1] < 7.0) & (~edge_near)
+
         out = fg_mask.copy()
-        out[y0:y1, x0:x1][likely_shadow] = 0
+        out[y0:y1, x0:x1][likely_shadow | likely_highlight] = 0
         return out
 
     def _evidence_gated_split(
@@ -317,6 +317,17 @@ class HybridClassicalPerceiver:
         contours, _ = cv2.findContours(fg_clean, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         belt_inner = cv2.erode(belt_mask, np.ones((9, 9), dtype=np.uint8))
         belt_border = cv2.bitwise_and(belt_mask, cv2.bitwise_not(belt_inner))
+        ref_mask = bg_update_mask > 0 if np.count_nonzero(bg_update_mask) > 0.20 * belt_px_count else belt_bool
+        if np.any(ref_mask):
+            belt_med_lab = np.median(lab[ref_mask][::4], axis=0)
+            gx_all = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
+            gy_all = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
+            gmag_all = np.hypot(gx_all, gy_all)
+            belt_g75 = float(np.percentile(gmag_all[ref_mask][::4], 75))
+        else:
+            belt_med_lab = None
+            gmag_all = None
+            belt_g75 = 15.0
         detections: list[MetricDetection] = []
         union_mask = np.zeros((h, w), dtype=np.uint8)
 
@@ -347,6 +358,20 @@ class HybridClassicalPerceiver:
                 )
                 if area_m2 < self.cfg.min_area_m2 or area_m2 > self.cfg.max_area_m2:
                     continue
+
+                if belt_med_lab is not None and gmag_all is not None:
+                    sm_bool = sm > 0
+                    px_med_lab = np.median(lab[sm_bool], axis=0)
+                    d_belt_lab = float(np.linalg.norm(px_med_lab - belt_med_lab))
+                    chroma_belt = float(np.hypot(px_med_lab[1] - belt_med_lab[1], px_med_lab[2] - belt_med_lab[2]))
+                    g90_obj = float(np.percentile(gmag_all[sm_bool], 90))
+                    lum_ratio_belt = float(px_med_lab[0] / max(belt_med_lab[0], 1.0))
+                    if d_belt_lab < 12.0 and g90_obj < max(28.0, 2.6 * belt_g75):
+                        continue
+                    if chroma_belt < 4.5 and 0.42 <= lum_ratio_belt <= 0.94 and g90_obj < 1.25 * max(belt_g75, 1.0):
+                        continue
+                    if chroma_belt < 6.0 and lum_ratio_belt > 1.12 and g90_obj < max(36.0, 2.5 * belt_g75):
+                        continue
 
                 sx, sy, sw, sh = cv2.boundingRect(scnt)
                 # Evidence-based confidence from foreground contrast + edge sharpness + area stability

@@ -1,0 +1,65 @@
+profile_name: raw_demo_video
+
+camera:
+  kind: video
+  source: experiments/raw_demo.mp4
+  width: 1280
+  height: 720
+  target_fps: 24.0
+  loop_video: false
+  realtime_throttle: false
+
+calibration:
+  calibration_file: configs/calibration/raw_demo.yaml
+  version: raw-demo-treadmill-v2
+  belt_roi_px:
+    - [36, 194]
+    - [1244, 194]
+    - [1258, 536]
+    - [22, 536]
+  static_bg_rois_px:
+    - [[20, 8], [1260, 8], [1260, 128], [20, 128]]
+    - [[160, 640], [1020, 640], [1020, 712], [160, 712]]
+  pixels_per_meter_fallback: 1120.0
+
+conveyor:
+  conveyor_type: flat_belt
+  nominal_direction_c: [1.0, 0.0]
+  max_expected_speed_mps: 2.0
+  lanes:
+    - lane_id: main_lane
+      y_min_m: -0.17
+      y_max_m: 0.17
+  counting_lines:
+    - line_id: gate_main
+      lane_id: main_lane
+      p1_c: [0.60, -0.17]
+      p2_c: [0.60, 0.17]
+      permitted_direction: positive_x
+
+motion:
+  method: hybrid_consensus
+  enable_camera_compensation: true
+  temporal_ema_alpha: 0.45
+
+perception:
+  method: hybrid_classical
+  min_area_m2: 0.0040
+  min_area_px: 900
+  bg_history: 200
+  bg_var_threshold: 34.0
+  shadow_suppression: true
+  enable_watershed_split: true
+  watershed_min_peak_dist_m: 0.06
+
+tracking:
+  max_age_frames: 15
+  min_hits_confirm: 4
+  max_assoc_distance_m: 0.16
+
+runtime:
+  profile: gpu_balanced
+  processing_scale: 0.65
+  enable_ui: true
+  ui_port: 8080
+  ui_mode: engineer
