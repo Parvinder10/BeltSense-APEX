@@ -4,11 +4,23 @@
 BeltSense APEX is a modular, real-time computer-vision system that observes conveyor-based material transport in calibrated metric **Conveyor Coordinates ($\mathcal{F}_C$)**. It estimates independent conveyor surface velocity, individual object speeds and relative motion, deterministic boundary counts, camera vibration/shift, and physics-aware behaviour anomalies with explicit measurement validity (`VALID`, `LOW_CONFIDENCE`, `UNKNOWN`, `TRACK_AMBIGUOUS`, `CAMERA_MOVED`, `CALIBRATION_INVALID`, `TRACK_LOST`).
 
 > [!NOTE]
-> **Demo & Validation Scope — Synthetic Simulation Only**: All demo previews, videos, and benchmark metrics currently in this repository are generated from **calibrated synthetic conveyor simulations** processed end-to-end by `BeltSensePipeline`. Live physical tabletop webcam and factory-line recordings are **not yet executed**; see [Demo_Guide.md](Demo_Guide.md) and [Testing_and_Validation.md](Testing_and_Validation.md) for physical recording and ground-truth instructions.
+> **Demo & Validation Scope**: The **Practical Implementation** section below shows BeltSense APEX running on an offline calibrated test video ([experiments/raw_demo_annotated.mp4](experiments/raw_demo_annotated.mp4), without independent physical ruler/tachometer ground truth). Benchmark metrics (`benchmarks/results.json`) and HUD previews under **Synthetic Simulation** come from calibrated OpenCV synthetic runs. Physical line / PLC integration remains unverified; see [Testing_and_Validation.md](Testing_and_Validation.md) and [Demo_Guide.md](Demo_Guide.md).
 
 ---
 
-## Demo & Visual Previews (Synthetic Simulation)
+## Practical Implementation
+
+![Practical Implementation Demo](assets/demo_images/raw_demo_annotated.gif)
+
+- **Annotated Test Video (`24 FPS`, `10 s`)**: [experiments/raw_demo_annotated.mp4](experiments/raw_demo_annotated.mp4) — generated with [configs/profiles/raw_demo_video.yaml](configs/profiles/raw_demo_video.yaml) and [configs/calibration/raw_demo.yaml](configs/calibration/raw_demo.yaml) (`plane_rmse_m = 0.0032 m`, `reprojection_rmse_px = 3.60 px`).
+- **Observed Live Outputs**:
+  - **Unique Boundary Count**: `gate_main = 4` across mixed object types (cardboard cartons, metallic tin can, snack pouch, dark taped parcel).
+  - **Independent Belt Speed & Stop/Restart**: Tracks `0.324 m/s` steady motion, drops to `0.003 m/s (VALID)` during conveyor pause, and recovers to `0.288–0.391 m/s` on restart.
+  - **Challenging Conditions**: Separates touching cartons cleanly and suppresses sweeping diagonal sunlight glare over empty belt while retaining dark parcel track `ID:18`.
+
+---
+
+## Synthetic Simulation Previews
 
 ![Synthetic Conveyor Simulation Demo](assets/demo_images/synthetic_conveyor_demo.gif)
 
@@ -102,6 +114,32 @@ Installations are configured via YAML profiles under [configs/profiles/](configs
 - [configs/profiles/industrial_flat_belt.yaml](configs/profiles/industrial_flat_belt.yaml): Multi-lane 1080p60 deployment (`hybrid_fused` ONNX + classical, Operator UI).
 - [configs/profiles/industrial_edge_cpu.yaml](configs/profiles/industrial_edge_cpu.yaml): CPU-only edge deployment (`processing_scale: 0.75`, `multi_region_lk`).
 - [configs/profiles/roller_conveyor.yaml](configs/profiles/roller_conveyor.yaml): Passive/powered roller conveyor (`UNKNOWN` passive surface fallback without false slip alarms).
+
+---
+
+## Repository Structure
+
+```text
+BeltSense-APEX/
+├── adapters/      # Camera, video & deterministic replay sources
+├── analytics/     # Crossing counting FSM & physics behaviour rules
+├── app/           # Threaded pipeline, HUD overlay & FastAPI/WebSocket server
+├── assets/        # Printable ChArUco board & demo previews
+├── benchmarks/    # Ground-truth scenario suite & measured JSON outputs
+├── calibration/   # Intrinsics, ChArUco & planar SE(3) ray-plane geometry
+├── configs/       # Site calibration YAMLs & deployment profiles
+├── core/          # Config schemas, monotonic clocks & telemetry models
+├── diagnostics/   # Self-diagnostics, validity states & JSONL audit logging
+├── docs/          # Architecture, setup & audit documentation
+├── experiments/   # Annotated output video (raw inputs excluded via .gitignore)
+├── motion/        # Camera compensation & markerless belt speed estimators
+├── perception/    # Track-frozen MOG2 + Lab segmentation & ONNX interface
+├── physics/       # Conveyor-frame kinematics & relative motion
+├── scripts/       # Dataset capture utility
+├── tests/         # 25 unit & integration tests (pytest)
+├── tracking/      # 6-state Kalman filter & Hungarian multi-object tracker
+└── run.py         # CLI entrypoint (run, calibrate, calibrate-board, replay)
+```
 
 ---
 

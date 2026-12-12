@@ -19,6 +19,7 @@ build/
 *.tmp
 experiments/*
 !experiments/.gitkeep
+!experiments/raw_demo_annotated.mp4
 assets/calib_imgs/*
 backups/
 *.zip
